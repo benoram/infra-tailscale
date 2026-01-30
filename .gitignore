@@ -1,3 +1,8 @@
 # ACL backups (local only)
 backups/
+
+# Claude Code metadata
 .claude/
+
+# macOS metadata
+.DS_Store
