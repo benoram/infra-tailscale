@@ -1,0 +1,55 @@
+{
+  "tagOwners": {
+    "tag:server":        ["benoram@github"],
+    "tag:ai-accessible": ["benoram@github"],
+    "tag:ai-agent":      ["benoram@github"],
+    "tag:endpoint":      ["benoram@github"],
+    "tag:subnet-router": ["benoram@github"],
+    "tag:exit-node":     ["benoram@github"]
+  },
+
+  "acls": [
+    // You get full access to everything (fallback/catch-all for you)
+    {"action": "accept", "src": ["benoram@github"], "dst": ["*:*"]},
+
+    // Endpoints (laptops/mobile) can reach each other
+    {"action": "accept", "src": ["tag:endpoint"], "dst": ["tag:endpoint:*"]},
+
+    // Endpoints can reach servers
+    {"action": "accept", "src": ["tag:endpoint"], "dst": ["tag:server:*"]},
+
+    // AI agent can reach ai-accessible servers only
+    {"action": "accept", "src": ["tag:ai-agent"], "dst": ["tag:ai-accessible:*"]}
+
+    // Everything else is implicitly denied
+  ],
+
+  "ssh": [
+    // You can SSH as 'b' to any server
+    {"action": "accept", "src": ["benoram@github"], "dst": ["tag:server"], "users": ["b"]},
+
+    // AI can SSH as 'sheldon' to ai-accessible servers only
+    {"action": "accept", "src": ["tag:ai-agent"], "dst": ["tag:ai-accessible"], "users": ["sheldon"]}
+  ],
+
+  "autoApprovers": {
+    "routes": {
+      "0.0.0.0/0": ["benoram@github"],
+      "::/0":      ["benoram@github"]
+    },
+    "exitNode": ["tag:exit-node"]
+  },
+
+  "nodeAttrs": [
+    {
+      // Only you can enable Funnel
+      "target": ["benoram@github"],
+      "attr":   ["funnel"]
+    },
+    {
+      // Only you and endpoints can use exit nodes (AI agent excluded)
+      "target": ["benoram@github", "tag:endpoint"],
+      "attr":   ["canUseExitNodes"]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# ACL backups (local only)
+backups/
+
+# Environment variables (contains API keys)
+.env
