@@ -35,14 +35,17 @@ The configuration isolates AI agents to only access servers explicitly tagged as
 
 The [`deploy.sh`](deploy.sh) script handles ACL deployment with automatic backups via the Tailscale API:
 
-- **Authentication**: Requires `TAILSCALE_API_KEY` and `TAILSCALE_TAILNET` environment variables
+- **Authentication**: Automatically loads credentials from 1Password CLI (`op`)
+  - Vault: `Homelab`
+  - Item: `Tailscale API Key`
+  - Fields: `TAILSCALE_API_KEY`, `TAILSCALE_TAILNET`
 - **Deploy**: Automatically backs up the current ACL before deploying changes
 - **Rollback**: Can restore any previous backup if a deployment causes issues
 - **JSONC Support**: Handles JSON with comments natively (Tailscale validates the syntax)
 
 Backups are stored in `backups/` (not tracked in git) with timestamps.
 
-API keys can be generated at: https://login.tailscale.com/admin/settings/keys
+Prerequisites: 1Password CLI must be installed and authenticated (`eval $(op signin)`)
 
 ## Common Tasks
 

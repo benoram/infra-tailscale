@@ -13,6 +13,10 @@ ACL_FILE="acl/acl.json"
 BACKUP_DIR="backups"
 API_BASE="https://api.tailscale.com/api/v2"
 
+# 1Password configuration
+OP_VAULT="Homelab"
+OP_ITEM="Tailscale API Key"
+
 # Function to show usage
 show_usage() {
     echo "Usage: $0 [OPTIONS]"
@@ -24,30 +28,50 @@ show_usage() {
     echo
     echo "Without options, deploys the current ACL from $ACL_FILE"
     echo
-    echo "Environment variables required:"
-    echo "  TAILSCALE_API_KEY    - Your Tailscale API key"
-    echo "  TAILSCALE_TAILNET    - Your tailnet name (e.g., example.com or user@domain.com)"
-    echo
-    echo "Get an API key at: https://login.tailscale.com/admin/settings/keys"
+    echo "Requirements:"
+    echo "  - 1Password CLI (op) must be installed and authenticated"
+    echo "  - Credentials stored in 1Password vault '$OP_VAULT', item '$OP_ITEM'"
+    echo "  - Fields: TAILSCALE_API_KEY, TAILSCALE_TAILNET"
 }
 
-# Function to check API credentials
-check_api_credentials() {
-    if [ -z "$TAILSCALE_API_KEY" ]; then
-        echo -e "${RED}Error: TAILSCALE_API_KEY environment variable not set${NC}"
+# Function to load credentials from 1Password
+load_credentials() {
+    # Check if op CLI is installed
+    if ! command -v op &> /dev/null; then
+        echo -e "${RED}Error: 1Password CLI (op) not found${NC}"
         echo
-        echo "Get an API key at: https://login.tailscale.com/admin/settings/keys"
-        echo "Then set it with: export TAILSCALE_API_KEY=your_key_here"
+        echo "Install 1Password CLI: https://developer.1password.com/docs/cli/get-started/"
+        echo "  macOS: brew install 1password-cli"
         exit 1
     fi
 
-    if [ -z "$TAILSCALE_TAILNET" ]; then
-        echo -e "${RED}Error: TAILSCALE_TAILNET environment variable not set${NC}"
+    echo -e "${BLUE}Loading credentials from 1Password...${NC}"
+
+    # Load API key
+    TAILSCALE_API_KEY=$(op read "op://${OP_VAULT}/${OP_ITEM}/TAILSCALE_API_KEY" 2>&1)
+    if [ $? -ne 0 ]; then
+        echo -e "${RED}Error: Failed to read TAILSCALE_API_KEY from 1Password${NC}"
+        echo "Vault: $OP_VAULT"
+        echo "Item: $OP_ITEM"
+        echo "Field: TAILSCALE_API_KEY"
         echo
-        echo "Set your tailnet with: export TAILSCALE_TAILNET=example.com"
-        echo "(or use your email if personal account)"
+        echo "Make sure you're signed in to 1Password CLI:"
+        echo "  eval \$(op signin)"
         exit 1
     fi
+
+    # Load tailnet name
+    TAILSCALE_TAILNET=$(op read "op://${OP_VAULT}/${OP_ITEM}/TAILSCALE_TAILNET" 2>&1)
+    if [ $? -ne 0 ]; then
+        echo -e "${RED}Error: Failed to read TAILSCALE_TAILNET from 1Password${NC}"
+        echo "Vault: $OP_VAULT"
+        echo "Item: $OP_ITEM"
+        echo "Field: TAILSCALE_TAILNET"
+        exit 1
+    fi
+
+    echo -e "${GREEN}✓ Credentials loaded successfully${NC}"
+    echo
 }
 
 # Function to list backups
@@ -81,7 +105,7 @@ rollback_acl() {
     echo -e "${YELLOW}Rolling back to: $backup_file${NC}"
     echo
 
-    check_api_credentials
+    load_credentials
 
     # Backup current ACL before rollback
     backup_current_acl "pre-rollback"
@@ -211,8 +235,8 @@ if [ ! -f "$ACL_FILE" ]; then
     exit 1
 fi
 
-# Check API credentials
-check_api_credentials
+# Load credentials from 1Password
+load_credentials
 
 # Note: Tailscale ACLs support JSONC (JSON with Comments)
 # Standard JSON validators like jq will fail on comments

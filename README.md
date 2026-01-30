@@ -10,7 +10,6 @@ This repository contains the ACL policy that defines network access rules, SSH p
 
 - [`acl/acl.json`](acl/acl.json) - Main Tailscale ACL configuration file (JSONC format with comments)
 - [`deploy.sh`](deploy.sh) - Deployment script for applying ACL changes
-- [`.env.example`](.env.example) - Template for API credentials (copy to `.env`)
 
 > **Note:** The ACL file uses JSONC (JSON with Comments) format, which is supported by Tailscale. Standard JSON validators like `jq` will not parse it correctly due to the `//` style comments.
 
@@ -47,37 +46,42 @@ The following tags organize devices and define access patterns:
 
 ## Deployment
 
-### Using the Deploy Script (Recommended)
+### Prerequisites
 
-**First time setup:**
-
-1. Copy the environment template and add your credentials:
+1. **1Password CLI** - Install if not already present:
    ```bash
-   cp .env.example .env
+   brew install 1password-cli
    ```
 
-2. Edit `.env` with your Tailscale API key and tailnet name:
+2. **1Password Authentication** - Sign in to 1Password CLI:
    ```bash
-   # Get an API key at: https://login.tailscale.com/admin/settings/keys
-   TAILSCALE_API_KEY=tskey-api-...
-   TAILSCALE_TAILNET=your-tailnet.ts.net
+   eval $(op signin)
    ```
 
-**Deploy changes:**
+3. **Credentials Setup** - Store credentials in 1Password:
+   - Vault: `Homelab`
+   - Item: `Tailscale API Key`
+   - Fields:
+     - `TAILSCALE_API_KEY` - Your Tailscale API key ([get one here](https://login.tailscale.com/admin/settings/keys))
+     - `TAILSCALE_TAILNET` - Your tailnet name (e.g., `your-tailnet.ts.net`)
+
+### Using the Deploy Script
+
+Simply run:
 
 ```bash
-source .env && ./deploy.sh
+./deploy.sh
 ```
 
 The script will:
-- Validate API credentials
+- Load credentials from 1Password automatically
 - Backup the current ACL before deploying (saved to `backups/`)
 - Deploy the ACL via Tailscale API (JSONC format with comments is supported)
 - Provide colored output for success/failure
 
 **Pro tip:** Add an alias to your shell profile for easier deployments:
 ```bash
-alias tsdeploy='cd /path/to/infra-tailscale && source .env && ./deploy.sh'
+alias tsdeploy='cd /path/to/infra-tailscale && ./deploy.sh'
 ```
 
 ### Rollback
@@ -85,16 +89,17 @@ alias tsdeploy='cd /path/to/infra-tailscale && source .env && ./deploy.sh'
 List available backups:
 
 ```bash
-source .env && ./deploy.sh --list-backups
+./deploy.sh --list-backups
 ```
 
 Rollback to a previous version:
 
 ```bash
-source .env && ./deploy.sh --rollback backups/acl-backup-2024-01-30-143022.json
+./deploy.sh --rollback backups/acl-backup-2024-01-30-143022.json
 ```
 
 The rollback process will:
+- Load credentials from 1Password
 - Create a backup of the current ACL (before rollback)
 - Deploy the specified backup file
 - Confirm success or failure
@@ -104,6 +109,10 @@ The rollback process will:
 #### Via Tailscale API
 
 ```bash
+# Load credentials from 1Password
+TAILSCALE_API_KEY=$(op read "op://Homelab/Tailscale API Key/TAILSCALE_API_KEY")
+TAILSCALE_TAILNET=$(op read "op://Homelab/Tailscale API Key/TAILSCALE_TAILNET")
+
 # Fetch current ETag
 ETAG=$(curl -sI \
   -H "Authorization: Bearer ${TAILSCALE_API_KEY}" \
