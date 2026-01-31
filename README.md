@@ -15,6 +15,7 @@ This repository contains the ACL policy that defines network access rules, SSH p
   - [`windows/deploy-endpoint.ps1`](scripts/windows/deploy-endpoint.ps1) - Windows endpoint setup
   - [`ubuntu/deploy-endpoint.sh`](scripts/ubuntu/deploy-endpoint.sh) - Ubuntu endpoint setup
   - [`ubuntu/deploy-server.sh`](scripts/ubuntu/deploy-server.sh) - Ubuntu server setup
+  - [`ubuntu/deploy-ai-agent.sh`](scripts/ubuntu/deploy-ai-agent.sh) - Ubuntu AI agent setup
   - [`ubuntu/deploy-exit-node.sh`](scripts/ubuntu/deploy-exit-node.sh) - Ubuntu exit node setup
   - [`ubuntu/deploy-subnet-router.sh`](scripts/ubuntu/deploy-subnet-router.sh) - Ubuntu subnet router setup
   - [`ubuntu/deploy-subnet-router-and-exit-node.sh`](scripts/ubuntu/deploy-subnet-router-and-exit-node.sh) - Ubuntu subnet router + exit node

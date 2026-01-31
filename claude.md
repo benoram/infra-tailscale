@@ -55,6 +55,7 @@ The [`scripts/`](scripts/) directory contains automated deployment scripts for s
 - **Windows endpoints**: `scripts/windows/deploy-endpoint.ps1`
 - **Ubuntu endpoints**: `scripts/ubuntu/deploy-endpoint.sh`
 - **Ubuntu servers**: `scripts/ubuntu/deploy-server.sh`
+- **Ubuntu AI agents**: `scripts/ubuntu/deploy-ai-agent.sh` (restricted access servers)
 - **Ubuntu exit nodes**: `scripts/ubuntu/deploy-exit-node.sh`
 - **Ubuntu subnet routers**: `scripts/ubuntu/deploy-subnet-router.sh` (auto-discovers subnets)
 - **Ubuntu subnet router + exit node**: `scripts/ubuntu/deploy-subnet-router-and-exit-node.sh`

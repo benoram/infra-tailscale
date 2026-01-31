@@ -13,6 +13,7 @@ scripts/
 └── ubuntu/
     ├── deploy-endpoint.sh                      # Deploy Tailscale on Ubuntu endpoint
     ├── deploy-server.sh                        # Deploy Tailscale on Ubuntu server
+    ├── deploy-ai-agent.sh                      # Deploy Tailscale as AI agent
     ├── deploy-exit-node.sh                     # Deploy Tailscale as exit node
     ├── deploy-subnet-router.sh                 # Deploy Tailscale as subnet router
     └── deploy-subnet-router-and-exit-node.sh   # Deploy as subnet router + exit node
@@ -92,6 +93,34 @@ sudo ./deploy-server.sh
 - Advertises appropriate server tags
 - Enables SSH for Tailscale access
 - Optionally accessible to AI agents
+
+## Ubuntu AI Agent
+
+**Use case:** AI assistant servers with restricted access
+
+```bash
+cd scripts/ubuntu
+sudo ./deploy-ai-agent.sh
+```
+
+**Features:**
+- Installs via official Tailscale script
+- Advertises as AI agent with tag:server, tag:ai-agent
+- Enables SSH access as user 'sheldon' (configured in ACL)
+- Accepts routes and DNS
+- Restricted access to only tag:ai-accessible servers
+
+**Access Restrictions:**
+Per ACL configuration, AI agents can ONLY access:
+- Servers tagged with tag:ai-accessible
+- SSH access as user 'sheldon' on ai-accessible servers
+
+**Use cases:**
+- AI assistant automation servers
+- Secure AI agent with limited network access
+- Isolated AI processing nodes
+
+**Important:** This deployment is intentionally restricted to prevent AI agents from accessing sensitive infrastructure. Only servers explicitly tagged as tag:ai-accessible will be reachable.
 
 ## Ubuntu Exit Node
 
@@ -173,6 +202,14 @@ When creating an auth key:
 - ✅ Reusable: Optional
 - ✅ Pre-authorized: Yes
 - ✅ Tags: `tag:server` (or `tag:server,tag:ai-accessible`)
+
+### For AI Agents (tag:ai-agent)
+
+When creating an auth key:
+- ✅ Ephemeral: No
+- ✅ Reusable: No
+- ✅ Pre-authorized: Yes
+- ✅ Tags: `tag:server,tag:ai-agent`
 
 ### For Exit Nodes (tag:exit-node)
 
