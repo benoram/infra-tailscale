@@ -5,7 +5,8 @@
     "tag:ai-agent":      ["benoram@github"],
     "tag:endpoint":      ["benoram@github"],
     "tag:subnet-router": ["benoram@github"],
-    "tag:exit-node":     ["benoram@github"]
+    "tag:exit-node":     ["benoram@github"],
+    "tag:ansible-agent": ["benoram@github"]
   },
 
   "acls": [
@@ -18,8 +19,11 @@
     // Endpoints can reach servers
     {"action": "accept", "src": ["tag:endpoint"], "dst": ["tag:server:*"]},
 
+    // Ansible agent can reach e servers only
+    {"action": "accept", "src": ["tag:ansible-agent"], "dst": ["tag:server:*"]},
+    
     // AI agent can reach ai-accessible servers only
-    {"action": "accept", "src": ["tag:ai-agent"], "dst": ["tag:ai-accessible:*"]}
+    {"action": "accept", "src": ["tag:ai-agent"], "dst": ["tag:ai-accessible:*"]}  
 
     // Everything else is implicitly denied
   ],
@@ -28,6 +32,9 @@
     // You can SSH as 'b' to any server
     {"action": "accept", "src": ["benoram@github"], "dst": ["tag:server"], "users": ["b"]},
 
+    // Ansible can SSH as 'ansible' to servers only
+    {"action": "accept", "src": ["tag:ansible-agent"], "dst": ["tag:server"], "users": ["ansible"]},
+    
     // AI can SSH as 'sheldon' to ai-accessible servers only
     {"action": "accept", "src": ["tag:ai-agent"], "dst": ["tag:ai-accessible"], "users": ["sheldon"]}
   ],
