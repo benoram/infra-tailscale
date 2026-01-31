@@ -1,0 +1,201 @@
+# Tailscale Deployment Scripts
+
+Automated deployment scripts for setting up Tailscale on various platforms and device roles.
+
+## Directory Structure
+
+```
+scripts/
+├── macos/
+│   └── deploy-endpoint.sh      # Deploy Tailscale on macOS endpoint
+├── windows/
+│   └── deploy-endpoint.ps1     # Deploy Tailscale on Windows endpoint
+└── ubuntu/
+    ├── deploy-endpoint.sh      # Deploy Tailscale on Ubuntu endpoint
+    ├── deploy-server.sh        # Deploy Tailscale on Ubuntu server
+    └── deploy-exit-node.sh     # Deploy Tailscale as exit node
+```
+
+## Prerequisites
+
+Before running any deployment script, you need:
+
+1. **Auth Key**: Generate at https://login.tailscale.com/admin/settings/keys
+   - Set appropriate tag pre-authorization based on device role
+   - Optionally set expiration and reusability
+
+2. **Admin Access**: Most scripts require sudo/administrator privileges
+
+## macOS Endpoint
+
+**Use case:** Personal Mac laptop or desktop
+
+```bash
+cd scripts/macos
+./deploy-endpoint.sh
+```
+
+**Features:**
+- Installs via Homebrew
+- Configures as endpoint with tag:endpoint
+- Enables SSH, accepts routes and DNS
+- Can access other endpoints and servers
+
+## Windows Endpoint
+
+**Use case:** Personal Windows laptop or desktop
+
+**PowerShell (Run as Administrator):**
+```powershell
+cd scripts\windows
+.\deploy-endpoint.ps1
+```
+
+**Features:**
+- Installs via winget
+- Configures as endpoint with tag:endpoint
+- Enables SSH, accepts routes and DNS
+- Can access other endpoints and servers
+
+## Ubuntu Endpoint
+
+**Use case:** Ubuntu desktop or workstation
+
+```bash
+cd scripts/ubuntu
+sudo ./deploy-endpoint.sh
+```
+
+**Features:**
+- Installs via official Tailscale script
+- Configures as endpoint with tag:endpoint
+- Enables SSH, accepts routes and DNS
+- Can access other endpoints and servers
+
+## Ubuntu Server
+
+**Use case:** General purpose servers (web, database, etc.)
+
+```bash
+cd scripts/ubuntu
+sudo ./deploy-server.sh
+```
+
+**Configuration options:**
+1. **Regular server** - `tag:server`
+2. **AI-accessible server** - `tag:server,tag:ai-accessible`
+
+**Features:**
+- Installs via official Tailscale script
+- Advertises appropriate server tags
+- Enables SSH for Tailscale access
+- Optionally accessible to AI agents
+
+## Ubuntu Exit Node
+
+**Use case:** Route internet traffic for other devices
+
+```bash
+cd scripts/ubuntu
+sudo ./deploy-exit-node.sh
+```
+
+**Features:**
+- Enables IP forwarding (IPv4 and IPv6)
+- Configures firewall (UFW) for NAT
+- Advertises as exit node with tag:exit-node
+- Auto-approved via ACL policy
+- Enables SSH for management
+
+**Important:** Ensure your server has adequate bandwidth and complies with ISP terms of service.
+
+## Auth Key Setup
+
+### For Endpoints (tag:endpoint)
+
+When creating an auth key:
+- ✅ Ephemeral: No (for permanent devices)
+- ✅ Reusable: Optional (if deploying multiple devices)
+- ✅ Pre-authorized: Yes
+- ✅ Tags: `tag:endpoint`
+
+### For Servers (tag:server)
+
+When creating an auth key:
+- ✅ Ephemeral: No
+- ✅ Reusable: Optional
+- ✅ Pre-authorized: Yes
+- ✅ Tags: `tag:server` (or `tag:server,tag:ai-accessible`)
+
+### For Exit Nodes (tag:exit-node)
+
+When creating an auth key:
+- ✅ Ephemeral: No
+- ✅ Reusable: No
+- ✅ Pre-authorized: Yes
+- ✅ Tags: `tag:exit-node`
+
+## Script Features
+
+All scripts include:
+
+- ✅ **Idempotency** - Safe to run multiple times
+- ✅ **Install detection** - Skips installation if already present
+- ✅ **Status checking** - Shows current connection status
+- ✅ **Reconfiguration** - Option to reconfigure existing installation
+- ✅ **Colored output** - Clear visual feedback
+- ✅ **Error handling** - Fails fast with helpful error messages
+
+## Troubleshooting
+
+### macOS
+
+If Homebrew is not installed:
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+### Windows
+
+If winget is not available:
+- Download Tailscale manually from https://tailscale.com/download/windows
+- Or use the Microsoft Store
+
+### Ubuntu
+
+If the install script fails:
+```bash
+# Check system architecture
+uname -m
+
+# Check Ubuntu version
+lsb_release -a
+
+# Try manual installation
+# Visit https://tailscale.com/download/linux
+```
+
+### Connection Issues
+
+Check Tailscale status:
+```bash
+tailscale status
+tailscale ping <device-name>
+```
+
+View logs:
+```bash
+# macOS/Linux
+sudo tailscale debug logs
+
+# Windows
+tailscale debug logs
+```
+
+## Security Notes
+
+- **Auth keys contain sensitive credentials** - Never commit them to git
+- Use **short-lived auth keys** for temporary deployments
+- Use **reusable keys** only when necessary
+- **Rotate keys** regularly for security
+- For servers, prefer **tag-based auth keys** over user-based ones

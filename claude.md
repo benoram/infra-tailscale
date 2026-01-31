@@ -47,6 +47,18 @@ Backups are stored in `backups/` (not tracked in git) with timestamps.
 
 Prerequisites: 1Password CLI must be installed and authenticated (`eval $(op signin)`)
 
+## Device Deployment Scripts
+
+The [`scripts/`](scripts/) directory contains automated deployment scripts for setting up Tailscale on different platforms:
+
+- **macOS endpoints**: `scripts/macos/deploy-endpoint.sh`
+- **Windows endpoints**: `scripts/windows/deploy-endpoint.ps1`
+- **Ubuntu endpoints**: `scripts/ubuntu/deploy-endpoint.sh`
+- **Ubuntu servers**: `scripts/ubuntu/deploy-server.sh`
+- **Ubuntu exit nodes**: `scripts/ubuntu/deploy-exit-node.sh`
+
+Each script handles installation, configuration, and tag assignment for the specific role.
+
 ## Common Tasks
 
 When helping with this repository, you might:
@@ -57,3 +69,4 @@ When helping with this repository, you might:
 - Add new auto-approval rules
 - Adjust AI agent access restrictions
 - Test deployments and rollback if needed
+- Update or create new deployment scripts for additional platforms

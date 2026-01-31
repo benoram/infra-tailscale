@@ -10,6 +10,12 @@ This repository contains the ACL policy that defines network access rules, SSH p
 
 - [`acl/acl.json`](acl/acl.json) - Main Tailscale ACL configuration file (JSONC format with comments)
 - [`deploy.sh`](deploy.sh) - Deployment script for applying ACL changes
+- [`scripts/`](scripts/) - Device deployment scripts for different platforms
+  - [`macos/deploy-endpoint.sh`](scripts/macos/deploy-endpoint.sh) - macOS endpoint setup
+  - [`windows/deploy-endpoint.ps1`](scripts/windows/deploy-endpoint.ps1) - Windows endpoint setup
+  - [`ubuntu/deploy-endpoint.sh`](scripts/ubuntu/deploy-endpoint.sh) - Ubuntu endpoint setup
+  - [`ubuntu/deploy-server.sh`](scripts/ubuntu/deploy-server.sh) - Ubuntu server setup
+  - [`ubuntu/deploy-exit-node.sh`](scripts/ubuntu/deploy-exit-node.sh) - Ubuntu exit node setup
 
 > **Note:** The ACL file uses JSONC (JSON with Comments) format, which is supported by Tailscale. Standard JSON validators like `jq` will not parse it correctly due to the `//` style comments.
 
