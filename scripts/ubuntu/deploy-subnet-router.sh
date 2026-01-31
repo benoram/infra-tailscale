@@ -35,9 +35,13 @@ fi
 echo
 echo -e "${YELLOW}Configuring system for subnet routing...${NC}"
 
-# Enable IP forwarding
-echo 'net.ipv4.ip_forward = 1' | tee -a /etc/sysctl.d/99-tailscale.conf
-echo 'net.ipv6.conf.all.forwarding = 1' | tee -a /etc/sysctl.d/99-tailscale.conf
+# Enable IP forwarding (check if already configured to avoid duplicates)
+if ! grep -q "net.ipv4.ip_forward = 1" /etc/sysctl.d/99-tailscale.conf 2>/dev/null; then
+    echo 'net.ipv4.ip_forward = 1' | tee -a /etc/sysctl.d/99-tailscale.conf
+fi
+if ! grep -q "net.ipv6.conf.all.forwarding = 1" /etc/sysctl.d/99-tailscale.conf 2>/dev/null; then
+    echo 'net.ipv6.conf.all.forwarding = 1' | tee -a /etc/sysctl.d/99-tailscale.conf
+fi
 sysctl -p /etc/sysctl.d/99-tailscale.conf
 
 echo -e "${GREEN}✓ IP forwarding enabled${NC}"

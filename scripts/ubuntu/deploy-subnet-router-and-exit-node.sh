@@ -35,9 +35,13 @@ fi
 echo
 echo -e "${YELLOW}Configuring system for subnet routing and exit node...${NC}"
 
-# Enable IP forwarding
-echo 'net.ipv4.ip_forward = 1' | tee -a /etc/sysctl.d/99-tailscale.conf
-echo 'net.ipv6.conf.all.forwarding = 1' | tee -a /etc/sysctl.d/99-tailscale.conf
+# Enable IP forwarding (check if already configured to avoid duplicates)
+if ! grep -q "net.ipv4.ip_forward = 1" /etc/sysctl.d/99-tailscale.conf 2>/dev/null; then
+    echo 'net.ipv4.ip_forward = 1' | tee -a /etc/sysctl.d/99-tailscale.conf
+fi
+if ! grep -q "net.ipv6.conf.all.forwarding = 1" /etc/sysctl.d/99-tailscale.conf 2>/dev/null; then
+    echo 'net.ipv6.conf.all.forwarding = 1' | tee -a /etc/sysctl.d/99-tailscale.conf
+fi
 sysctl -p /etc/sysctl.d/99-tailscale.conf
 
 echo -e "${GREEN}✓ IP forwarding enabled${NC}"
@@ -46,17 +50,26 @@ echo -e "${GREEN}✓ IP forwarding enabled${NC}"
 if systemctl is-active --quiet ufw; then
     echo -e "${YELLOW}Configuring UFW firewall...${NC}"
 
+    # Detect default network interface
+    DEFAULT_IFACE=$(ip route | grep '^default' | awk '{print $5}' | head -n1)
+    if [ -z "$DEFAULT_IFACE" ]; then
+        echo -e "${YELLOW}Warning: Could not detect default interface, using eth0${NC}"
+        DEFAULT_IFACE="eth0"
+    else
+        echo -e "${GREEN}Detected default interface: $DEFAULT_IFACE${NC}"
+    fi
+
     # Allow forwarding
     sed -i 's/DEFAULT_FORWARD_POLICY="DROP"/DEFAULT_FORWARD_POLICY="ACCEPT"/' /etc/default/ufw
 
     # Add masquerading rules
     if ! grep -q "# START TAILSCALE" /etc/ufw/before.rules; then
-        cat >> /etc/ufw/before.rules << 'EOF'
+        cat >> /etc/ufw/before.rules << EOF
 
 # START TAILSCALE
 *nat
 :POSTROUTING ACCEPT [0:0]
--A POSTROUTING -o eth0 -j MASQUERADE
+-A POSTROUTING -o $DEFAULT_IFACE -j MASQUERADE
 COMMIT
 # END TAILSCALE
 EOF
