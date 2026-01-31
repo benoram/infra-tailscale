@@ -105,7 +105,7 @@ sudo ./deploy-exit-node.sh
 **Features:**
 - Enables IP forwarding (IPv4 and IPv6)
 - Configures firewall (UFW) for NAT
-- Advertises as exit node with tag:exit-node
+- Advertises as exit node with tag:server, tag:exit-node
 - Auto-approved via ACL policy
 - Enables SSH for management
 
@@ -123,7 +123,7 @@ sudo ./deploy-subnet-router.sh
 **Features:**
 - Auto-discovers local subnets via `ip route`
 - Enables IP forwarding (IPv4 and IPv6)
-- Advertises subnet routes with tag:subnet-router
+- Advertises subnet routes with tag:server, tag:subnet-router
 - Interactive subnet confirmation/editing
 - Enables SSH for management
 
@@ -144,7 +144,7 @@ sudo ./deploy-subnet-router-and-exit-node.sh
 - Auto-discovers local subnets
 - Enables IP forwarding (IPv4 and IPv6)
 - Configures firewall (UFW) for NAT
-- Advertises subnet routes with tag:subnet-router
+- Advertises subnet routes with tag:server, tag:subnet-router
 - Advertises as exit node with tag:exit-node
 - Exit node auto-approved via ACL
 - Subnet routes require manual approval
@@ -180,7 +180,7 @@ When creating an auth key:
 - ✅ Ephemeral: No
 - ✅ Reusable: No
 - ✅ Pre-authorized: Yes
-- ✅ Tags: `tag:exit-node`
+- ✅ Tags: `tag:server,tag:exit-node`
 
 ### For Subnet Routers (tag:subnet-router)
 
@@ -188,7 +188,7 @@ When creating an auth key:
 - ✅ Ephemeral: No
 - ✅ Reusable: No
 - ✅ Pre-authorized: Yes
-- ✅ Tags: `tag:subnet-router`
+- ✅ Tags: `tag:server,tag:subnet-router`
 
 ### For Subnet Router + Exit Node
 
@@ -196,7 +196,7 @@ When creating an auth key:
 - ✅ Ephemeral: No
 - ✅ Reusable: No
 - ✅ Pre-authorized: Yes
-- ✅ Tags: `tag:subnet-router,tag:exit-node`
+- ✅ Tags: `tag:server,tag:subnet-router,tag:exit-node`
 
 ## Script Features
 

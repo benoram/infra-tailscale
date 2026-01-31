@@ -144,7 +144,7 @@ systemctl enable --now tailscaled
 echo
 echo -e "${BLUE}Authentication Required${NC}"
 echo "You need an auth key from: https://login.tailscale.com/admin/settings/keys"
-echo "Make sure the auth key has 'tag:subnet-router' and 'tag:exit-node' tags pre-authorized."
+echo "Make sure the auth key has 'tag:server', 'tag:subnet-router', and 'tag:exit-node' tags pre-authorized."
 echo
 read -p "Enter your Tailscale auth key: " AUTH_KEY
 
@@ -156,7 +156,7 @@ fi
 # Configure Tailscale as subnet router and exit node
 tailscale up \
     --authkey="$AUTH_KEY" \
-    --advertise-tags="tag:subnet-router,tag:exit-node" \
+    --advertise-tags="tag:server,tag:subnet-router,tag:exit-node" \
     --advertise-routes="$SUBNET_LIST" \
     --advertise-exit-node \
     --ssh \
@@ -166,7 +166,7 @@ echo
 echo -e "${GREEN}✓ Tailscale subnet router + exit node configured successfully!${NC}"
 echo
 echo "Configuration:"
-echo "  - Tags: tag:subnet-router, tag:exit-node"
+echo "  - Tags: tag:server, tag:subnet-router, tag:exit-node"
 echo "  - Advertised routes: $SUBNET_LIST"
 echo "  - Exit node: Advertised (auto-approved via ACL)"
 echo "  - SSH: Enabled (Tailscale SSH access)"

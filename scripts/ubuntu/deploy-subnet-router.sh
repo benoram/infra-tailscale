@@ -111,7 +111,7 @@ systemctl enable --now tailscaled
 echo
 echo -e "${BLUE}Authentication Required${NC}"
 echo "You need an auth key from: https://login.tailscale.com/admin/settings/keys"
-echo "Make sure the auth key has 'tag:subnet-router' tag pre-authorized."
+echo "Make sure the auth key has 'tag:server' and 'tag:subnet-router' tags pre-authorized."
 echo
 read -p "Enter your Tailscale auth key: " AUTH_KEY
 
@@ -123,7 +123,7 @@ fi
 # Configure Tailscale as subnet router
 tailscale up \
     --authkey="$AUTH_KEY" \
-    --advertise-tags="tag:subnet-router" \
+    --advertise-tags="tag:server,tag:subnet-router" \
     --advertise-routes="$SUBNET_LIST" \
     --ssh \
     --accept-dns
@@ -132,7 +132,7 @@ echo
 echo -e "${GREEN}✓ Tailscale subnet router configured successfully!${NC}"
 echo
 echo "Configuration:"
-echo "  - Tags: tag:subnet-router"
+echo "  - Tags: tag:server, tag:subnet-router"
 echo "  - Advertised routes: $SUBNET_LIST"
 echo "  - SSH: Enabled (Tailscale SSH access)"
 echo "  - Accept DNS: Yes (use Tailscale DNS)"

@@ -102,7 +102,7 @@ systemctl enable --now tailscaled
 echo
 echo -e "${BLUE}Authentication Required${NC}"
 echo "You need an auth key from: https://login.tailscale.com/admin/settings/keys"
-echo "Make sure the auth key has 'tag:exit-node' tag pre-authorized."
+echo "Make sure the auth key has 'tag:server' and 'tag:exit-node' tags pre-authorized."
 echo
 read -p "Enter your Tailscale auth key: " AUTH_KEY
 
@@ -114,7 +114,7 @@ fi
 # Configure Tailscale as exit node
 tailscale up \
     --authkey="$AUTH_KEY" \
-    --advertise-tags="tag:exit-node" \
+    --advertise-tags="tag:server,tag:exit-node" \
     --advertise-exit-node \
     --ssh \
     --accept-dns
@@ -123,7 +123,7 @@ echo
 echo -e "${GREEN}✓ Tailscale exit node configured successfully!${NC}"
 echo
 echo "Configuration:"
-echo "  - Tags: tag:exit-node"
+echo "  - Tags: tag:server, tag:exit-node"
 echo "  - Exit node: Advertised"
 echo "  - SSH: Enabled (Tailscale SSH access)"
 echo "  - Accept DNS: Yes (use Tailscale DNS)"
