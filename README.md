@@ -16,6 +16,8 @@ This repository contains the ACL policy that defines network access rules, SSH p
   - [`ubuntu/deploy-endpoint.sh`](scripts/ubuntu/deploy-endpoint.sh) - Ubuntu endpoint setup
   - [`ubuntu/deploy-server.sh`](scripts/ubuntu/deploy-server.sh) - Ubuntu server setup
   - [`ubuntu/deploy-exit-node.sh`](scripts/ubuntu/deploy-exit-node.sh) - Ubuntu exit node setup
+  - [`ubuntu/deploy-subnet-router.sh`](scripts/ubuntu/deploy-subnet-router.sh) - Ubuntu subnet router setup
+  - [`ubuntu/deploy-subnet-router-and-exit-node.sh`](scripts/ubuntu/deploy-subnet-router-and-exit-node.sh) - Ubuntu subnet router + exit node
 
 > **Note:** The ACL file uses JSONC (JSON with Comments) format, which is supported by Tailscale. Standard JSON validators like `jq` will not parse it correctly due to the `//` style comments.
 

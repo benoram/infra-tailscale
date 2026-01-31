@@ -7,13 +7,15 @@ Automated deployment scripts for setting up Tailscale on various platforms and d
 ```
 scripts/
 ├── macos/
-│   └── deploy-endpoint.sh      # Deploy Tailscale on macOS endpoint
+│   └── deploy-endpoint.sh                      # Deploy Tailscale on macOS endpoint
 ├── windows/
-│   └── deploy-endpoint.ps1     # Deploy Tailscale on Windows endpoint
+│   └── deploy-endpoint.ps1                     # Deploy Tailscale on Windows endpoint
 └── ubuntu/
-    ├── deploy-endpoint.sh      # Deploy Tailscale on Ubuntu endpoint
-    ├── deploy-server.sh        # Deploy Tailscale on Ubuntu server
-    └── deploy-exit-node.sh     # Deploy Tailscale as exit node
+    ├── deploy-endpoint.sh                      # Deploy Tailscale on Ubuntu endpoint
+    ├── deploy-server.sh                        # Deploy Tailscale on Ubuntu server
+    ├── deploy-exit-node.sh                     # Deploy Tailscale as exit node
+    ├── deploy-subnet-router.sh                 # Deploy Tailscale as subnet router
+    └── deploy-subnet-router-and-exit-node.sh   # Deploy as subnet router + exit node
 ```
 
 ## Prerequisites
@@ -109,6 +111,51 @@ sudo ./deploy-exit-node.sh
 
 **Important:** Ensure your server has adequate bandwidth and complies with ISP terms of service.
 
+## Ubuntu Subnet Router
+
+**Use case:** Provide access to local network subnets
+
+```bash
+cd scripts/ubuntu
+sudo ./deploy-subnet-router.sh
+```
+
+**Features:**
+- Auto-discovers local subnets via `ip route`
+- Enables IP forwarding (IPv4 and IPv6)
+- Advertises subnet routes with tag:subnet-router
+- Interactive subnet confirmation/editing
+- Enables SSH for management
+
+**Auto-discovery:** The script automatically detects your local network subnets (e.g., `192.168.1.0/24`) by analyzing the routing table.
+
+**Note:** Subnet routes require manual approval in the Tailscale admin console unless configured in ACL `autoApprovers`.
+
+## Ubuntu Subnet Router + Exit Node
+
+**Use case:** Provide both local network access AND internet routing
+
+```bash
+cd scripts/ubuntu
+sudo ./deploy-subnet-router-and-exit-node.sh
+```
+
+**Features:**
+- Auto-discovers local subnets
+- Enables IP forwarding (IPv4 and IPv6)
+- Configures firewall (UFW) for NAT
+- Advertises subnet routes with tag:subnet-router
+- Advertises as exit node with tag:exit-node
+- Exit node auto-approved via ACL
+- Subnet routes require manual approval
+
+**Use cases:**
+- Home gateway that provides both local network access and VPN exit
+- Remote office router for accessing local resources and internet
+- Multi-purpose network gateway
+
+**Important:** This configuration requires significant bandwidth and should only be used on networks where you have permission to route traffic.
+
 ## Auth Key Setup
 
 ### For Endpoints (tag:endpoint)
@@ -134,6 +181,22 @@ When creating an auth key:
 - ✅ Reusable: No
 - ✅ Pre-authorized: Yes
 - ✅ Tags: `tag:exit-node`
+
+### For Subnet Routers (tag:subnet-router)
+
+When creating an auth key:
+- ✅ Ephemeral: No
+- ✅ Reusable: No
+- ✅ Pre-authorized: Yes
+- ✅ Tags: `tag:subnet-router`
+
+### For Subnet Router + Exit Node
+
+When creating an auth key:
+- ✅ Ephemeral: No
+- ✅ Reusable: No
+- ✅ Pre-authorized: Yes
+- ✅ Tags: `tag:subnet-router,tag:exit-node`
 
 ## Script Features
 

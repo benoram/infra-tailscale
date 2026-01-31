@@ -56,8 +56,10 @@ The [`scripts/`](scripts/) directory contains automated deployment scripts for s
 - **Ubuntu endpoints**: `scripts/ubuntu/deploy-endpoint.sh`
 - **Ubuntu servers**: `scripts/ubuntu/deploy-server.sh`
 - **Ubuntu exit nodes**: `scripts/ubuntu/deploy-exit-node.sh`
+- **Ubuntu subnet routers**: `scripts/ubuntu/deploy-subnet-router.sh` (auto-discovers subnets)
+- **Ubuntu subnet router + exit node**: `scripts/ubuntu/deploy-subnet-router-and-exit-node.sh`
 
-Each script handles installation, configuration, and tag assignment for the specific role.
+Each script handles installation, configuration, and tag assignment for the specific role. Subnet router scripts include automatic subnet discovery via `ip route`.
 
 ## Common Tasks
 
