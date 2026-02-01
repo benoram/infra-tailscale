@@ -32,9 +32,15 @@
     // You can SSH as 'b' to any server
     {"action": "accept", "src": ["benoram@github"], "dst": ["tag:server"], "users": ["b"]},
 
+    // You can SSH as 'ansible' to servers
+    {"action": "accept", "src": ["benoram@github"], "dst": ["tag:server"], "users": ["ansible"]},
+
+    // You can SSH as 'sheldon' to ai-accessible servers
+    {"action": "accept", "src": ["benoram@github"], "dst": ["tag:ai-accessible"], "users": ["sheldon"]},
+
     // Ansible can SSH as 'ansible' to servers only
     {"action": "accept", "src": ["tag:ansible-agent"], "dst": ["tag:server"], "users": ["ansible"]},
-    
+
     // AI can SSH as 'sheldon' to ai-accessible servers only
     {"action": "accept", "src": ["tag:ai-agent"], "dst": ["tag:ai-accessible"], "users": ["sheldon"]}
   ],
